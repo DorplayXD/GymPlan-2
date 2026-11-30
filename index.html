@@ -103,4 +103,44 @@ location.replace(u.href);
 };
 document.querySelector('header').appendChild(b);
 })();
+</script><style>
+#workout .entry{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#workout .entry input{width:88px!important;min-width:0;padding:10px}
+#workout .setcard{border-top:1px solid #27313d;padding:12px 0}
+#workout .setcard b{display:block;margin-bottom:8px}
+#workout button{margin:4px}
+</style><script>
+(function(){
+const old=render;
+const escAttr=x=>esc(String(x));
+function saveQuiet(){localStorage.setItem(K,JSON.stringify(data))}
+function best(name){
+let b=0;
+for(const w of data.history||[])for(const e of w.exercises||[])
+if(e.name===name)for(const s of e.sets||[])if(s.done&&!s.drop)b=Math.max(b,+s.weight||0);
+return b;
+}
+function draw(){
+if(!data.workout){
+$('#workout').innerHTML='<div class="panel"><h3>Training starten</h3><p class="muted">Starte dein Training direkt hier.</p><button class="primary" onclick="start()">Training starten</button></div>';
+return;
+}
+$('#workout').innerHTML=data.workout.exercises.map((e,i)=>{
+let b=best(e.name);
+return `<div class="item"><div class="itemtop"><b>${esc(e.name)}</b><span>PR ${b||'–'} kg</span></div>
+${e.sets.map((s,j)=>`<div class="setcard"><b>${s.drop?'Dropset':'Satz'} ${j+1}</b>
+<div class="entry"><input type="number" min="0" step="0.5" placeholder="Gewicht" value="${s.weight||''}" onchange="editSet(${i},${j},'weight',this.value)"> kg
+<input type="number" min="0" placeholder="Wdh" value="${s.reps||''}" onchange="editSet(${i},${j},'reps',this.value)"> Wdh</div>
+<button class="mini" onclick="setType(${i},${j})">${s.drop?'Als Arbeitssatz':'Als Dropset'}</button>
+</div>`).join('')}
+<button class="primary" onclick="addSet(${i},false)">＋ Satz</button>
+<button class="mini" onclick="addSet(${i},true)">＋ Dropset</button></div>`;
+}).join('');
+}
+render=function(){old();draw()};
+window.editSet=(i,j,k,v)=>{data.workout.exercises[i].sets[j][k]=Math.max(0,+v||0);data.workout.exercises[i].sets[j].done=true;data.workout.lastActivity=Date.now();saveQuiet()};
+window.setType=(i,j)=>{let s=data.workout.exercises[i].sets[j];s.drop=!s.drop;save()};
+window.addSet=(i,drop)=>{let e=data.workout.exercises[i];e.sets.push({weight:0,reps:0,done:false,drop:drop,drops:[]});save()};
+draw();
+})();
 </script></body></html>
