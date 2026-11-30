@@ -70,4 +70,20 @@ document.addEventListener('change',()=>{if(data.workout)data.workout.lastActivit
 $('#create').onclick=()=>{let n=$('#pname').value.trim();if(!n)return toast('Profilname fehlt');let q={id:'p'+Date.now(),name:n,plan:[]};data.profiles.push(q);data.active=q.id;$('#pname').value='';save()};
 enhanced();
 })();
+</script><style>
+.smartrow input{width:100px!important;min-width:0}.smartrow{gap:10px}.smarthead{padding:10px 0}
+</style><script>
+(function(){
+const old=render;render=function(){old();
+$('#plist').innerHTML=data.profiles.filter(x=>x.id!=='p0'||x.name!=='Standard').map(x=>`<div class="item"><b>${esc(x.name)}</b> <button class="mini" onclick="activate('${x.id}')">Auswählen</button> <button class="mini" onclick="removeProfile('${x.id}')">Löschen</button></div>`).join('')||'<div class="empty">Noch kein Profil angelegt.</div>';
+if(!data.workout){$('#workout').innerHTML='<div class="empty">Kein Training aktiv.</div><button class="primary" onclick="start()">Training starten</button>';return}
+let w=data.workout;
+$('#workout').innerHTML=w.exercises.map((e,i)=>{
+let j=e.sets.findIndex(s=>!s.done),s=e.sets[j];
+return `<div class="item"><div class="itemtop smarthead" onclick="toggleEx(${i})"><b>${esc(e.name)}</b><span>${e.sets.filter(s=>s.done).length}/${e.sets.length} ▾</span></div>${opened===i&&s?`<div class="smartrow">Satz ${j+1}<input id="kg" type="number" step="0.5" value="${s.weight}"> kg <input id="wd" type="number" value="${s.reps||''}"> Wdh <button class="primary" onclick="commitSet(${i},${j})">Fertig</button></div><button class="mini" onclick="addSmartDrop(${i},${j})">＋ Dropset</button>${s.drops.map((d,k)=>`<div class="smartrow"><input type="number" min="0" placeholder="Gewicht" onchange="dv(${i},${j},${k},'weight',this.value)"> kg <input type="number" min="0" placeholder="Wdh" onchange="dv(${i},${j},${k},'reps',this.value)"> Wdh</div>`).join('')}`:opened===i?'<p>Abgeschlossen</p>':''}</div>`}).join('');
+};
+window.removeProfile=id=>{if(data.workout)return toast('Erst Training beenden');if(!confirm('Profil und zugehörigen Plan löschen?'))return;data.profiles=data.profiles.filter(x=>x.id!==id);if(!data.profiles.length)data.profiles.push({id:'p0',name:'Standard',plan:[]});data.active=data.profiles[0].id;save()};
+window.addSmartDrop=(i,j)=>{data.workout.exercises[i].sets[j].drops.push({weight:0,reps:0});save()};
+save();
+})();
 </script></body></html>
