@@ -1,177 +1,45 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>GymPlan 2.0 Alpha</title><style>*{box-sizing:border-box}:root{color-scheme:dark;--bg:#0b0f14;--panel:#151b23;--line:#27313d;--text:#f3f6fa;--muted:#9aa8b8;--lime:#c5f467}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui;padding-bottom:25px}header{padding:20px;display:flex;justify-content:space-between;align-items:center}small{letter-spacing:.12em;color:var(--muted);font-size:11px;font-weight:700}h1{margin:3px 0;font-size:27px}h1 span,.badge{color:var(--lime);font-size:12px}nav{position:sticky;top:0;background:#0b0f14ed;display:flex;gap:5px;padding:8px;overflow:auto;border-bottom:1px solid var(--line)}nav button{background:none;color:var(--muted);border:0;padding:10px;border-radius:10px;white-space:nowrap}nav .active{background:var(--lime);color:#10150b;font-weight:800}main{padding:15px;max-width:700px;margin:auto}.view{display:none}.view.active{display:block}.hero,.panel,.item,.stats article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}.hero{padding:23px;background:linear-gradient(140deg,#202b37,#131920)}h2{font-size:28px;line-height:1.1;margin:10px 0}h3{margin:18px 0 10px}.hero p,.muted,.item p{color:var(--muted);font-size:13px;line-height:1.5}.primary{background:var(--lime);color:#11170b;border:0;border-radius:11px;padding:12px;font-weight:800}.head,.row,.itemtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats strong{display:block;font-size:24px;margin-top:5px}.item{margin:9px 0}.item p{margin:4px 0}.itemtop{align-items:center}input{width:100%;background:#0c1117;border:1px solid #34404d;color:white;border-radius:10px;padding:11px;margin:7px 0;font:inherit}.row>*{width:50%}.full{width:100%}.mini{background:#293541;color:white;border:0;border-radius:8px;padding:8px}.setrow{display:grid;grid-template-columns:28px 1fr 1fr 24px;gap:7px;align-items:center;margin:8px 0}.setrow input{margin:0;padding:8px}.setrow input[type=checkbox]{accent-color:var(--lime)}.drops{margin-left:35px;border-left:2px solid #34404d;padding-left:9px}.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}#toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--lime);color:#111;padding:12px;border-radius:10px;font-weight:bold}</style><link rel="manifest" href="./manifest.webmanifest"></head><body><header><div><small>GYMPLAN</small><h1>2.0 <span>V8</span></h1></div><button id="backupBtn">Backup</button></header><nav><button data-tab="home" class="active">Übersicht</button><button data-tab="plan">Plan</button><button data-tab="train">Training</button><button data-tab="history">Verlauf</button><button data-tab="profiles">Profile</button></nav><main>
-<section id="home" class="view active"><div class="hero"><small>DEIN TRAINING</small><h2>Heute stärker<br>als gestern.</h2><p>Dein Trainingsplan. Deine Daten. Lokal gespeichert.</p><button class="primary" id="start">Training starten →</button></div><div class="stats"><article><small>Trainings</small><strong id="count">0</strong></article><article><small>Profil</small><strong id="activeName">Standard</strong></article></div><h3>Aktueller Plan</h3><div id="homePlan"></div></section>
-<section id="plan" class="view"><div class="head"><h2>Trainingsplan</h2><button class="primary" id="add">＋ Übung</button></div><div id="planList"></div><div class="panel"><h3>Übung hinzufügen</h3><input id="name" placeholder="Übungsname (z. B. Brustpresse)"><div class="row"><input id="muscle" placeholder="Muskelgruppe"><input id="sets" type="number" value="3" min="1" max="8"></div><button class="primary full" id="saveEx">Zum Plan hinzufügen</button></div></section>
-<section id="train" class="view"><div class="head"><h2>Training</h2><button class="primary" id="finish">Beenden</button></div><div id="workout"></div><p class="muted">Nur reguläre Arbeitssätze steuern die Progression. Dropsets zählen nicht.</p></section>
-<section id="history" class="view"><h2>Trainingsverlauf</h2><div id="hist"></div></section><section id="profiles" class="view"><h2>Trainingsprofile</h2><div class="panel"><input id="pname" placeholder="Neues Profil"><button class="primary full" id="create">Profil erstellen</button></div><div id="plist"></div></section></main><div id="toast"></div><script>const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],K='gp2alpha';let data;try{data=JSON.parse(localStorage.getItem(K))}catch{};data=data||{profiles:[{id:'p0',name:'Standard',plan:[{id:'a',name:'Brustpresse',muscle:'Brust',sets:3,work:45},{id:'b',name:'Latzug',muscle:'Rücken',sets:3,work:35},{id:'c',name:'Beinpresse',muscle:'Beine',sets:3,work:80}]}],active:'p0',history:[],workout:null};const p=()=>data.profiles.find(x=>x.id===data.active)||data.profiles[0];function save(){try{localStorage.setItem(K,JSON.stringify(data))}catch(e){toast('Speichern fehlgeschlagen – Browser prüfen')}render()}function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',1700)}function go(id){all('.view').forEach(x=>x.classList.toggle('active',x.id===id));all('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));scrollTo(0,0)}all('nav button').forEach(x=>x.onclick=()=>go(x.dataset.tab));function start(){if(data.workout){go('train');return}if(!p().plan.length)return toast('Bitte zuerst Übungen hinzufügen');data.workout={date:new Date().toISOString(),profile:p().name,exercises:p().plan.map(e=>({...e,sets:Array.from({length:e.sets},()=>({weight:e.work,reps:0,done:false,drops:[]}))}))};save();go('train')}
-function render(){let plan=p().plan;$('#count').textContent=data.history.length;$('#activeName').textContent=p().name;$('#homePlan').innerHTML=plan.map(e=>`<div class=item><b>${esc(e.name)}</b><p>${esc(e.muscle)} · ${e.sets} Sätze · ${e.work} kg</p></div>`).join('')||'<div class=empty>Plan ist leer</div>';$('#planList').innerHTML=plan.map((e,i)=>`<div class=item><div class=itemtop><div><b>${i+1}. ${esc(e.name)}</b><p>${esc(e.muscle)} · ${e.sets} Sätze · ${e.work} kg</p></div><button class=mini onclick="del('${e.id}')">Entfernen</button></div></div>`).join('')||'<div class=empty>Noch keine Übungen</div>';
-$('#workout').innerHTML=data.workout?data.workout.exercises.map((e,i)=>`<div class=item><div class=itemtop><b>${esc(e.name)}</b><span class=badge>${e.work} kg</span></div>${e.sets.map((s,j)=>`<div class=setrow><b>${j+1}</b><input type=number value=${s.weight} placeholder=kg onchange="val(${i},${j},'weight',this.value)"><input type=number value=${s.reps} placeholder=Wdh onchange="val(${i},${j},'reps',this.value)"><input type=checkbox ${s.done?'checked':''} onchange="val(${i},${j},'done',this.checked)"></div><div class=drops><button class=mini onclick="drop(${i},${j})">＋ Dropset</button>${s.drops.map((d,k)=>`<div class=setrow><input type=number min=0 value=${d.weight} onchange="dv(${i},${j},${k},'weight',this.value)"><input type=number min=0 value=${d.reps} onchange="dv(${i},${j},${k},'reps',this.value)"></div>`).join('')}</div>`).join('')}</div>`).join(''):'<div class=empty>Training über Übersicht starten.</div>';
-$('#hist').innerHTML=[...data.history].reverse().map(h=>`<div class=item><b>${new Date(h.date).toLocaleDateString('de-DE')} · ${esc(h.profile)}</b><p>${h.exercises.length} Übungen · ${h.volume} kg Volumen</p></div>`).join('')||'<div class=empty>Noch kein Training</div>';$('#plist').innerHTML=data.profiles.map(x=>`<div class=item itemtop><b>${esc(x.name)}</b><button class=mini onclick="activate('${x.id}')">${x.id===data.active?'Aktiv':'Auswählen'}</button></div>`).join('')}
-function del(id){p().plan=p().plan.filter(e=>e.id!==id);save()}function val(i,j,k,v){let s=data.workout.exercises[i].sets[j];s[k]=k==='done'?v:Math.max(0,Number(v)||0);save()}function dv(i,j,k,t,v){data.workout.exercises[i].sets[j].drops[k][t]=Math.max(0,Number(v)||0);save()}function drop(i,j){let s=data.workout.exercises[i].sets[j];s.drops.push({weight:Math.max(0,s.weight-10),reps:0});save()}function activate(id){if(data.workout)return toast('Bitte Training zuerst beenden');data.active=id;save();toast('Profil gewechselt')}
-$('#start').onclick=start;$('#add').onclick=()=>$('#name').focus();$('#saveEx').onclick=()=>{let n=$('#name').value.trim();if(!n)return toast('Übungsname fehlt');p().plan.push({id:'e'+Date.now(),name:n,muscle:$('#muscle').value||'—',sets:Math.min(8,Math.max(1,Math.floor(+$('#sets').value||3))),work:0});$('#name').value='';$('#muscle').value='';save();toast('Übung gespeichert')};$('#create').onclick=()=>{let n=$('#pname').value.trim();if(data.workout)return toast('Training zuerst beenden');if(!n)return toast('Profilname fehlt');let q={id:'p'+Date.now(),name:n,plan:p().plan.map(e=>({...e,id:'e'+Math.random()}))};data.profiles.push(q);data.active=q.id;$('#pname').value='';save()};$('#finish').onclick=()=>{if(!data.workout)return;let w=data.workout,vol=0;w.exercises.forEach(e=>{let done=e.sets.filter(s=>s.done);done.forEach(s=>vol+=s.weight*s.reps);let best=done.length?done[done.length-1].reps:0,ex=p().plan.find(x=>x.id===e.id);if(ex&&best>=8)ex.work=Math.max(0,done[done.length-1].weight)+2.5});data.history.push({date:w.date,profile:w.profile,exercises:w.exercises,volume:vol});data.workout=null;save();toast('Training gespeichert')};$('#backupBtn').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='gymplan2-backup.json';a.click()};render();</script>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GymPlan</title><link rel="manifest" href="manifest.json">
 <style>
-#planner{background:#151b23;border:1px solid #34404d;border-radius:16px;padding:15px;margin:12px 0}
-#bodymap{width:125px;height:260px;float:left;margin:0 12px 8px 0}
-#planner button{margin:3px;padding:9px;border-radius:9px;border:1px solid #46515d;background:#26313c;color:white}
-#planner button.sel{background:#c5f467;color:#111}
-#bodymap path{fill:#fff;stroke:#59616b;stroke-width:1;cursor:pointer}
-#bodymap path.sel{fill:#ef4444}
-#planner select{background:#0b0f14;color:white;padding:9px;width:100%}
-</style><script>
-(function(){
-const muscles=['Brust','Lat','Bizeps','Trizeps','Quadrizeps','Beinbeuger','Schulter'];
-const options={Brust:['Brustpresse','Bankdrücken'],Lat:['Latzug','Rudern'],Bizeps:['Bizepscurls','Hammer Curls'],Trizeps:['Trizepsdrücken'],Quadrizeps:['Beinpresse','Beinstrecker'],Beinbeuger:['Beinbeuger'],Schulter:['Schulterpresse','Seitheben']};
-let chosen=[],days=[],draft=[],done=[],back=false;
-let el=document.createElement('section');el.id='planner';
-el.innerHTML='<small>TRAINING HEUTE</small><h2>Training erstellen</h2><p class="muted">Muskelgruppen wählen · Übungen zusammenstellen</p><div id="days"></div><select id="bodytype"><option value="m">Körperdarstellung männlich</option><option value="w">Körperdarstellung weiblich</option></select><button id="flip">Vorder-/Rückseite</button><div id="map"></div><div style="clear:both" id="recs"></div><div id="draft"></div><button id="store">Für heute übernehmen</button><button id="planDays">Plan-Tage überschreiben</button>';
-document.querySelector('#home .hero').after(el);
-function draw(){
-document.getElementById('days').innerHTML='Mo Di Mi Do Fr Sa So'.split(' ').map((d,i)=>'<button class="'+(days.includes(i)?'sel':'')+'" onclick="window.pickDay('+i+')">'+d+'</button>').join('');
-let shapes=[['Schulter','M22 30h18v18H22z'],['Brust','M42 30h28v23H42z'],['Lat','M42 55h28v24H42z'],['Bizeps','M15 50h20v35H15z'],['Trizeps','M77 50h20v35H77z'],['Quadrizeps','M40 95h32v50H40z'],['Beinbeuger','M40 147h32v40H40z']];
-document.getElementById('map').innerHTML='<svg id="bodymap" viewBox="0 0 112 205"><circle cx="56" cy="12" r="10" fill="white"/>'+shapes.map(([m,d])=>'<path class="'+(chosen.includes(m)?'sel':'')+'" d="'+d+'" onclick="pickMuscle(\''+m+'\')"/>').join('')+'</svg>'+muscles.map(m=>'<button class="'+(chosen.includes(m)?'sel':'')+'" onclick="pickMuscle(\''+m+'\')">'+m+'</button>').join('');
-document.getElementById('recs').innerHTML=chosen.map(m=>'<p><b>'+m+'</b></p>'+options[m].map(n=>'<button onclick="addDraft(\''+n+'\',\''+m+'\')">＋ '+n+'</button>').join('')).join('');
-document.getElementById('draft').innerHTML=draft.map((e,i)=>'<p>'+e.name+' <button onclick="removeDraft('+i+')">Entfernen</button></p>').join('');
-}
-window.pickDay=i=>{days=days.includes(i)?days.filter(x=>x!==i):[...days,i];draw()};
-window.pickMuscle=m=>{chosen=chosen.includes(m)?chosen.filter(x=>x!==m):[...chosen,m];draw()};
-window.addDraft=(n,m)=>{if(!draft.some(e=>e.name===n))draft.push({id:'e'+Date.now()+Math.random(),name:n,muscle:m,sets:3,work:0});draw()};
-window.removeDraft=i=>{draft.splice(i,1);draw()};
-document.getElementById('flip').onclick=()=>{back=!back;alert('Schematische Ansicht: Muskelwahl über die beschrifteten Schaltflächen. Anatomische Vorder-/Rückansicht folgt.');draw()};
-document.getElementById('store').onclick=()=>{if(!draft.length)return alert('Erst Übungen auswählen');if(data.workout)return alert('Laufendes Training zuerst beenden');p().plan=draft.map(e=>({...e}));save();alert('Plan übernommen. Training über Training starten beginnen.')};
-document.getElementById('planDays').onclick=()=>{if(!days.length||!draft.length)return alert('Tage und Übungen auswählen');if(!confirm('Ausgewählte Tage im lokalen Plan speichern?'))return;data.dayPlans=data.dayPlans||{};days.forEach(d=>data.dayPlans[d]=draft.map(e=>({...e})));save();alert('Tag gespeichert')};
-draw();
-})();
-</script><style>
-#workout .setrow input{width:90px;min-width:0} .smartrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}.smartrow input{width:85px!important;padding:9px}.smartrow button{padding:9px}.smarthead{cursor:pointer}#finish{display:none}
-</style><script>
-(function(){
-let opened=-1, expanded=-1, busy=false;
-const original=render;
-function end(){if(!data.workout)return;let w=data.workout;w.volume=w.exercises.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+(s.done?s.weight*s.reps:0),0),0);data.history.push(w);data.workout=null;save()}
-function enhanced(){
-if(busy)return;busy=true;original();
-$('#plist').innerHTML=data.profiles.filter(x=>x.id!=='p0'||x.name!=='Standard').map(x=>`<div class="item"><b>${esc(x.name)}</b> <button class="mini" onclick="activate('${x.id}')">${x.id===data.active?'Aktiv':'Auswählen'}</button></div>`).join('')||'<div class="empty">Noch kein Profil angelegt.</div>';
-$('#finish').style.display=data.workout?'':'none';
-if(data.workout){
-let w=data.workout;
-if(w.lastActivity&&Date.now()-w.lastActivity>4*3600000){busy=false;end();return}
-$('#workout').innerHTML=w.exercises.map((e,i)=>{
-let j=e.sets.findIndex(s=>!s.done),s=e.sets[j],n=e.sets.filter(s=>s.done).length;
-return `<div class="item"><div class="itemtop smarthead" onclick="window.toggleEx(${i})"><b>${esc(e.name)}</b><span>${n}/${e.sets.length} Sätze ▾</span></div>${opened===i&&s?`<div class="smartrow">Satz ${j+1}<input type="number" min="0" step="0.5" id="kg" value="${s.weight}"> kg <input type="number" min="1" id="wd" value="${s.reps||''}"> Wdh <button class="primary" onclick="window.commitSet(${i},${j})">Fertig</button></div>`:opened===i?'<p>Übung abgeschlossen</p>':''}</div>`
-}).join('');
-}else{$('#workout').innerHTML='<div class="empty">Noch kein Training gestartet.</div>'}
-busy=false;
-}
-render=enhanced;
-window.toggleEx=i=>{opened=opened===i?-1:i;render()};
-window.commitSet=(i,j)=>{let kg=+$('#kg').value,wd=+$('#wd').value;if(!(wd>0)||kg<0)return toast('Gewicht und Wiederholungen prüfen');let e=data.workout.exercises[i],s=e.sets[j];s.weight=kg;s.reps=wd;s.done=true;data.workout.lastActivity=Date.now();if(e.sets[j+1]){e.sets[j+1].weight=wd>=8?kg+2.5:kg}save()};
-$('#start').onclick=()=>{start();if(data.workout){data.workout.lastActivity=Date.now();save()}};
-$('#finish').onclick=()=>{if(confirm('Training beenden?'))end()};
-document.addEventListener('change',()=>{if(data.workout)data.workout.lastActivity=Date.now()});
-$('#create').onclick=()=>{let n=$('#pname').value.trim();if(!n)return toast('Profilname fehlt');let q={id:'p'+Date.now(),name:n,plan:[]};data.profiles.push(q);data.active=q.id;$('#pname').value='';save()};
-enhanced();
-})();
-</script><style>
-.smartrow input{width:100px!important;min-width:0}.smartrow{gap:10px}.smarthead{padding:10px 0}
-</style><script>
-(function(){
-const old=render;render=function(){old();
-$('#plist').innerHTML=data.profiles.filter(x=>x.id!=='p0'||x.name!=='Standard').map(x=>`<div class="item"><b>${esc(x.name)}</b> <button class="mini" onclick="activate('${x.id}')">Auswählen</button> <button class="mini" onclick="removeProfile('${x.id}')">Löschen</button></div>`).join('')||'<div class="empty">Noch kein Profil angelegt.</div>';
-if(!data.workout){$('#workout').innerHTML='<div class="empty">Kein Training aktiv.</div><button class="primary" onclick="start()">Training starten</button>';return}
-let w=data.workout;
-$('#workout').innerHTML=w.exercises.map((e,i)=>{
-let j=e.sets.findIndex(s=>!s.done),s=e.sets[j];
-return `<div class="item"><div class="itemtop smarthead" onclick="toggleEx(${i})"><b>${esc(e.name)}</b><span>${e.sets.filter(s=>s.done).length}/${e.sets.length} ▾</span></div>${opened===i&&s?`<div class="smartrow">Satz ${j+1}<input id="kg" type="number" step="0.5" value="${s.weight}"> kg <input id="wd" type="number" value="${s.reps||''}"> Wdh <button class="primary" onclick="commitSet(${i},${j})">Fertig</button></div><button class="mini" onclick="addSmartDrop(${i},${j})">＋ Dropset</button>${s.drops.map((d,k)=>`<div class="smartrow"><input type="number" min="0" placeholder="Gewicht" onchange="dv(${i},${j},${k},'weight',this.value)"> kg <input type="number" min="0" placeholder="Wdh" onchange="dv(${i},${j},${k},'reps',this.value)"> Wdh</div>`).join('')}`:opened===i?'<p>Abgeschlossen</p>':''}</div>`}).join('');
-};
-window.removeProfile=id=>{if(data.workout)return toast('Erst Training beenden');if(!confirm('Profil und zugehörigen Plan löschen?'))return;data.profiles=data.profiles.filter(x=>x.id!==id);if(!data.profiles.length)data.profiles.push({id:'p0',name:'Standard',plan:[]});data.active=data.profiles[0].id;save()};
-window.addSmartDrop=(i,j)=>{data.workout.exercises[i].sets[j].drops.push({weight:0,reps:0});save()};
-save();
-})();
-</script><script>
-(function(){
-const b=document.createElement('button');b.textContent='Aktualisieren';b.className='mini';
-b.onclick=async()=>{
-b.disabled=true;b.textContent='Prüfe…';
-try{
-const u=new URL('index.html',location.href);u.searchParams.set('update',Date.now());
-const res=await fetch(u,{cache:'no-store'});
-if(!res.ok)throw Error('HTTP '+res.status);
-const html=await res.text();
-if(!html.includes('GYMPLAN'))throw Error('Ungültige Antwort');
-if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}
-location.replace(u.href);
-}catch(e){b.disabled=false;b.textContent='Aktualisieren';alert('Update nicht möglich. Internetverbindung prüfen. '+e.message)}
-};
-document.querySelector('header').appendChild(b);
-})();
-</script><style>
-#workout .entry{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
-#workout .entry input{width:88px!important;min-width:0;padding:10px}
-#workout .setcard{border-top:1px solid #27313d;padding:12px 0}
-#workout .setcard b{display:block;margin-bottom:8px}
-#workout button{margin:4px}
-</style><script>
-(function(){
-const old=render;
-const escAttr=x=>esc(String(x));
-function saveQuiet(){localStorage.setItem(K,JSON.stringify(data))}
-function best(name){
-let b=0;
-for(const w of data.history||[])for(const e of w.exercises||[])
-if(e.name===name)for(const s of e.sets||[])if(s.done&&!s.drop)b=Math.max(b,+s.weight||0);
-return b;
-}
-function draw(){
-if(!data.workout){
-$('#workout').innerHTML='<div class="panel"><h3>Training starten</h3><p class="muted">Starte dein Training direkt hier.</p><button class="primary" onclick="start()">Training starten</button></div>';
-return;
-}
-$('#workout').innerHTML=data.workout.exercises.map((e,i)=>{
-let b=best(e.name);
-return `<div class="item"><div class="itemtop"><b>${esc(e.name)}</b><span>PR ${b||'–'} kg</span></div>
-${e.sets.map((s,j)=>`<div class="setcard"><b>${s.drop?'Dropset':'Satz'} ${j+1}</b>
-<div class="entry"><input type="number" min="0" step="0.5" placeholder="Gewicht" value="${s.weight||''}" onchange="editSet(${i},${j},'weight',this.value)"> kg
-<input type="number" min="0" placeholder="Wdh" value="${s.reps||''}" onchange="editSet(${i},${j},'reps',this.value)"> Wdh</div>
-<button class="mini" onclick="setType(${i},${j})">${s.drop?'Als Arbeitssatz':'Als Dropset'}</button>
-</div>`).join('')}
-<button class="primary" onclick="addSet(${i},false)">＋ Satz</button>
-<button class="mini" onclick="addSet(${i},true)">＋ Dropset</button></div>`;
-}).join('');
-}
-render=function(){old();draw()};
-window.editSet=(i,j,k,v)=>{data.workout.exercises[i].sets[j][k]=Math.max(0,+v||0);data.workout.exercises[i].sets[j].done=true;data.workout.lastActivity=Date.now();saveQuiet()};
-window.setType=(i,j)=>{let s=data.workout.exercises[i].sets[j];s.drop=!s.drop;save()};
-window.addSet=(i,drop)=>{let e=data.workout.exercises[i];e.sets.push({weight:0,reps:0,done:false,drop:drop,drops:[]});save()};
-draw();
-})();
-</script><style>
-#workout .entry{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#workout .entry input{width:95px!important;margin:0}
-#workout .setcard{padding:12px 0;border-top:1px solid var(--line)}
-#workout .setcard b{display:block;margin-bottom:8px}
-</style><script>
-(function(){
-const previous=render;
-let open=-1;
-function persist(){localStorage.setItem(K,JSON.stringify(data))}
-function draw(){
-if(!data.workout)return;
-$('#workout').innerHTML=data.workout.exercises.map((e,i)=>{
-let b=0;
-for(const w of data.history)for(const x of w.exercises||[])if(x.name===e.name)
-for(const s of x.sets||[])if(s.done&&!s.drop)b=Math.max(b,+s.weight||0);
-return `<div class="item"><div class="itemtop" onclick="toggleWorkout(${i})"><b>${esc(e.name)}</b><span>PR ${b||'–'} kg ▾</span></div>
-${open===i?e.sets.map((s,j)=>`<div class="setcard"><b>${s.drop?'Dropset':'Satz'} ${j+1}</b><div class="entry">
-<input type="number" min="0" step="0.5" placeholder="Gewicht" value="${s.weight||''}" onchange="editWorkout(${i},${j},'weight',this.value)"> kg
-<input type="number" min="0" placeholder="Wdh" value="${s.reps||''}" onchange="editWorkout(${i},${j},'reps',this.value)"> Wdh</div>
-<button class="mini" onclick="typeWorkout(${i},${j})">${s.drop?'Arbeitssatz':'Dropset'}</button></div>`).join('')+
-`<button class="primary" onclick="addWorkout(${i},false)">＋ Satz</button> <button class="mini" onclick="addWorkout(${i},true)">＋ Dropset</button>`:''}</div>`;
-}).join('');
-}
-render=function(){previous();draw()};
-window.toggleWorkout=i=>{open=open===i?-1:i;draw()};
-window.editWorkout=(i,j,k,v)=>{let s=data.workout.exercises[i].sets[j];s[k]=Math.max(0,+v||0);s.done=s.reps>0;persist()};
-window.typeWorkout=(i,j)=>{let s=data.workout.exercises[i].sets[j];s.drop=!s.drop;persist();draw()};
-window.addWorkout=(i,d)=>{data.workout.exercises[i].sets.push({weight:0,reps:0,done:false,drop:d,drops:[]});persist();draw()};
-draw();
-})();
-</script></body></html>
+:root{--bg:#0d151c;--panel:#192630;--line:#344653;--text:#f2f6f7;--muted:#a9bac5;--accent:#c5f467;--red:#ed6565}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui}header,main{max-width:900px;margin:auto;padding:16px}header{padding-bottom:0}nav{display:flex;gap:6px;overflow:auto;position:sticky;top:0;background:var(--bg);padding:10px;z-index:5}button,input,select{font:inherit;border:1px solid var(--line);border-radius:11px;background:#243440;color:var(--text);padding:11px;max-width:100%}button{cursor:pointer}button.on,.primary{background:var(--accent);color:#142010;font-weight:700}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}h1,h2,h3{margin:5px 0 12px}.sets{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sets input{width:85px}.scroll{overflow:auto}.anatomy{display:flex;gap:16px;align-items:center;justify-content:center}.anatomy svg{width:180px;max-width:45%;height:330px}.muscle{cursor:pointer;fill:#dce4e8;stroke:#71818b;stroke-width:1.5}.muscle.sel{fill:var(--red)}.tag{display:inline-block;background:#293b47;border-radius:20px;padding:6px 10px;margin:3px}input{min-width:0}button{margin:2px 0}main{padding-bottom:90px}details{margin:8px 0}summary{cursor:pointer;padding:12px;background:#243440;border-radius:10px}textarea{width:100%}
+</style><header><div class="row"><small class="muted">GYMPLAN · 4.0</small><button onclick="update()">↻ Aktualisieren</button></div><h1 id="title"></h1></header><nav id="nav"></nav><main id="app"></main>
+<script>
+const K='gymplan_ui4';let d;try{d=JSON.parse(localStorage.getItem(K))}catch{};d=d||{profiles:[],active:null,history:[],workout:null,body:[],dayPlans:{},gyms:[]};let tab='Training',open=-1,ex=-1,day=new Date().getDay(),muscles=new Set(['Brust']),side=0;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),p=()=>d.profiles.find(x=>x.id===d.active),save=()=>{localStorage.setItem(K,JSON.stringify(d));draw()};
+const days=['So','Mo','Di','Mi','Do','Fr','Sa'],cat={Brust:['Brustpresse|Maschine','Bankdrücken|Langhantel'],Schulter:['Schulterpresse|Maschine','Seitheben|Kurzhantel'],Bizeps:['Bizepscurls|Kurzhantel','Hammer Curls|Kurzhantel'],Trizeps:['Trizepsdrücken|Kabel'],Rücken:['Latzug|Kabel','Rudern|Maschine'],Beine:['Beinpresse|Maschine','Beinstrecker|Maschine','Beinbeuger|Maschine','Kniebeuge|Langhantel'],Bauch:['Crunches|Matte']};
+const names=['Training','Plan','Profile','Verlauf','Körper','Backup'];const best=n=>Math.max(0,...d.history.flatMap(w=>(w.exercises||[]).filter(e=>e.name===n).flatMap(e=>(e.sets||[]).filter(s=>!s.drop&&s.reps>0).map(s=>+s.kg||0))));
+function draw(){ $('#title').textContent=tab;$('#nav').innerHTML=names.map(t=>`<button class="${tab===t?'on':''}" onclick="tab='${t}';draw()">${t}</button>`).join('');let a='';
+if(tab==='Training'){if(!d.workout)a=`<div class=card><h2>Bereit fürs Training?</h2><p class=muted>${p()?esc(p().name):'Kein Profil angelegt'}</p><button class=primary onclick="start()">Training starten</button></div>`;else{a='<button onclick="finish()">Training beenden</button>';d.workout.exercises.forEach((e,i)=>{a+=`<div class=card><div class=row><b>${esc(e.name)}</b><span>PR ${best(e.name)||'–'} kg</span></div>`;e.sets.forEach((s,j)=>{a+=`<button onclick="ex=${i};open=${ex===i&&open===j?-1:j};draw()">${s.drop?'Dropset':'Satz'} ${j+1} · ${s.kg||0} kg · ${s.reps||0} Wdh</button>`;if(ex===i&&open===j)a+=`<div class=sets><input type=number min=0 step=.5 value="${s.kg||''}" placeholder=kg onchange="edit(${i},${j},'kg',this.value)"> kg <input type=number min=0 value="${s.reps||''}" placeholder=Wdh onchange="edit(${i},${j},'reps',this.value)"> Wdh <button onclick="d.workout.exercises[${i}].sets[${j}].drop=!d.workout.exercises[${i}].sets[${j}].drop;save()">Satzart wechseln</button></div>`});a+=`<button class=primary onclick="addSet(${i},false)">＋ Satz</button><button onclick="addSet(${i},true)">＋ Dropset</button></div>`})}}
+if(tab==='Plan'){a=`<div class=card><h3>Wochenplan</h3>${days.map((v,i)=>`<button class="${day===i?'on':''}" onclick="day=${i};draw()">${v}</button>`).join('')}<p class=muted>Tag auswählen und Übungen ergänzen</p></div><div class=card><h3>Muskelkarte</h3><button onclick="side=1-side;draw()">${side?'Rückseite':'Vorderseite'} ↻</button><div class=anatomy>${figure()}</div><div>${[...muscles].map(m=>`<span class=tag>${m}</span>`).join('')}</div></div>`;
+for(let m of muscles)a+=`<div class=card><h3>${m}</h3>${cat[m].map(v=>`<div class=row><span>${esc(v)}</span><button onclick="addEx('${v.split('|')[0]}','${m}')">＋</button></div>`).join('')}</div>`;
+a+=`<div class=card><h3>Geplanter Tag</h3>${(d.dayPlans[day]||[]).map((e,i)=>`<div class=row>${esc(e.name)} <button onclick="d.dayPlans[day].splice(${i},1);save()">Entfernen</button></div>`).join('')||'Noch keine Übungen'}</div>`}
+if(tab==='Profile'){a=`<div class=card><input id=pn placeholder=Profilname><button onclick="create()">Anlegen</button></div>`;for(let x of d.profiles)a+=`<div class=card>${esc(x.name)} <button onclick="d.active='${x.id}';save()">Aktivieren</button><button onclick="del('${x.id}')">Löschen</button></div>`}
+if(tab==='Verlauf')a=d.history.map(w=>`<div class=card>${esc(w.date)} · ${(w.exercises||[]).length} Übungen</div>`).join('')||'Noch kein Training';
+if(tab==='Körper')a=`<div class=card><input id=bw type=number step=.1 placeholder='Gewicht kg'><button onclick="bodySave()">Speichern</button></div>`+d.body.map(b=>`<div class=card>${esc(b.date)} · ${b.kg} kg</div>`).join('');
+if(tab==='Backup')a=`<div class=card><button onclick="backup()">Backup exportieren</button><input type=file accept=".json" onchange="restore(this.files[0])"></div>`;
+$('#app').innerHTML=a}
+function figure(){
+const parts=side?[
+['Rücken','M65 70 Q40 85 48 125 L70 148 100 118 130 148 152 125 Q160 85 135 70Z'],
+['Trizeps','M42 76 Q25 100 18 170 L34 181 53 123Z'],['Trizeps','M158 76 Q175 100 182 170 L166 181 147 123Z'],
+['Beine','M65 150 Q55 205 65 250 L60 310 90 310 100 220 110 310 140 310 135 250 Q145 205 135 150Z']
+]:[
+['Schulter','M55 65 Q30 65 35 100 L65 105 80 75Z'],['Schulter','M145 65 Q170 65 165 100 L135 105 120 75Z'],
+['Brust','M65 75 Q100 65 100 85 Q100 65 135 75 L135 115 Q110 128 100 110 Q90 128 65 115Z'],
+['Bauch','M70 120 Q100 130 130 120 L125 155 75 155Z'],
+['Bizeps','M40 95 Q25 120 20 175 L35 185 55 120Z'],['Bizeps','M160 95 Q175 120 180 175 L165 185 145 120Z'],
+['Beine','M65 155 Q50 205 60 250 L60 310 90 310 100 220 110 310 140 310 135 250 Q150 205 135 155Z']];
+return `<svg viewBox="0 0 200 330" role="img" aria-label="Muskelkarte"><defs><linearGradient id="skin" x2="1" y2="1"><stop stop-color="#f0f5f7"/><stop offset="1" stop-color="#a6b6c0"/></linearGradient></defs><g fill="url(#skin)" stroke="#8195a1" stroke-width="2"><ellipse cx="100" cy="32" rx="24" ry="30"/><path d="M75 60 L125 60 145 68 170 110 190 180 160 190 140 140 135 160 125 250 120 320 100 320 100 225 80 320 60 320 55 250 60 160 55 140 40 190 10 180 30 110 55 68Z"/></g>${parts.map(([m,path])=>`<path class="muscle ${muscles.has(m)?'sel':''}" d="${path}" onclick="toggleMuscle('${m}')"><title>${m}</title></path>`).join('')}</svg>`}
+function toggleMuscle(m){muscles.has(m)?muscles.delete(m):muscles.add(m);draw()}
+function addEx(n,m){if(!p())return alert('Profil fehlt');d.dayPlans[day]=d.dayPlans[day]||[];d.dayPlans[day].push({name:n,muscle:m,sets:[]});save()}
+function create(){let n=$('#pn').value.trim();if(n){let id=Date.now()+'';d.profiles.push({id,name:n});d.active=id;save()}}
+function del(id){if(d.workout)return alert('Training zuerst beenden');if(confirm('Profil löschen?')){d.profiles=d.profiles.filter(x=>x.id!==id);d.active=d.profiles[0]?.id;save()}}
+function start(){if(!p())return alert('Profil fehlt');let plan=d.dayPlans[new Date().getDay()]||[];if(!plan.length)return alert('Plan für heute ist leer');d.workout={date:new Date().toISOString(),exercises:plan.map(e=>({...e,sets:[]}))};open=-1;ex=-1;save()}
+function addSet(i,drop){let e=d.workout.exercises[i],last=e.sets.filter(s=>!s.drop).at(-1);e.sets.push({kg:drop?0:last?(last.reps>=8?+last.kg+2.5:+last.kg):best(e.name),reps:0,drop});ex=i;open=e.sets.length-1;save()}
+function edit(i,j,k,v){d.workout.exercises[i].sets[j][k]=Math.max(0,+v||0);localStorage.setItem(K,JSON.stringify(d))}
+function finish(){if(confirm('Training speichern?')){d.history.unshift(d.workout);d.workout=null;save()}}
+function bodySave(){let v=+$('#bw').value;if(v>0){d.body.unshift({date:new Date().toLocaleDateString('de-DE'),kg:v});save()}}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='gymplan.json';a.click()}
+async function restore(f){try{let x=JSON.parse(await f.text());if(!Array.isArray(x.profiles)||!Array.isArray(x.history))throw 0;if(confirm('Ersetzen?')){d=x;save()}}catch{alert('Ungültiges Backup')}}
+async function update(){location.href=location.pathname+'?v='+Date.now()}
+draw();if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js")
+</script></html>

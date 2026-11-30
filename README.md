@@ -1,1 +1,1 @@
-# GymPlan-2
+GymPlan – Dateien gemeinsam im Repository-Stamm ablegen. GitHub Pages: Deploy from branch / root. Vor Update Backup exportieren.
